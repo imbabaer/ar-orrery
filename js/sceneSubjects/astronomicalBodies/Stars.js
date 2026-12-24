@@ -24,11 +24,13 @@ export function Stars(scene, options = {}) {
     var colors = [];
 
     var numPoints = numStars;
+    var quaternion = new THREE.Quaternion().setFromEuler(new THREE.Euler(rotation.x, rotation.y, rotation.z, 'XYZ'));
     for (var i = 0; i < numPoints; i++) {
-        if (bodyType == bodyType.SPHERE) {
+        if (bodyType == BodyType.SPHERE) {
             var phi = THREE.MathUtils.randFloat(0, 2 * Math.PI);
-            var theta = THREE.MathUtils.randFloat(0, Math.PI);
-            var r = THREE.MathUtils.randFloat(0, radius);
+            // uniform in volume (plain random r/theta would bunch stars at the center and poles)
+            var theta = Math.acos(THREE.MathUtils.randFloatSpread(2));
+            var r = radius * Math.cbrt(Math.random());
 
             var x = r * Math.sin(theta) * Math.cos(phi);
             var y = r * Math.sin(theta) * Math.sin(phi);
@@ -62,11 +64,6 @@ export function Stars(scene, options = {}) {
         var v = new THREE.Vector3(x, y, z);
 
         // rotate v by rotation euler angles and add center-offset
-        // Create a quaternion from the Euler angles
-        var quaternion = new THREE.Quaternion();
-        quaternion.setFromEuler(new THREE.Euler(rotation.x, rotation.y, rotation.z, 'XYZ'));
-
-        // Apply the quaternion to v
         v.applyQuaternion(quaternion);
 
         // Add the center offset to v
@@ -103,9 +100,10 @@ export function Stars(scene, options = {}) {
             varying vec3 vColor;
             void main() {
                 vColor = color;
-                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                gl_PointSize = size * (300.0 / -mvPosition.z);
-                gl_Position = projectionMatrix * mvPosition;
+                // world-space distance: view space is in meters in AR (scaled camera dolly), scene units on desktop
+                vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                gl_PointSize = size * (300.0 / distance(worldPosition.xyz, cameraPosition));
+                gl_Position = projectionMatrix * viewMatrix * worldPosition;
             }
         `,
         fragmentShader: `

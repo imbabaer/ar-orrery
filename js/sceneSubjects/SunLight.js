@@ -12,6 +12,4 @@ export function SunLight (scene, sun_options) {
 		// do something
 	}
 
-	//gui.addColor(new ColorGUIHelper(light, 'color'), 'value').name('color');
-	//gui.add(light, 'intensity', 0.1, 2, 0.01);
 }
