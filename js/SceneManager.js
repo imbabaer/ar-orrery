@@ -53,6 +53,7 @@ export function SceneManager (canvas) {
 		camera.far = 10000;
 		dolly.scale.setScalar(1);
 		dolly.position.set(0, 0, 0);
+		sunLight.light.intensity = currentSystem.sun.intensity;
 		resetCamera();
 		camera.updateProjectionMatrix();
 	});
@@ -62,6 +63,8 @@ export function SceneManager (canvas) {
 		scale = THREE.MathUtils.clamp(scale, AR_MIN_SCALE, AR_MAX_SCALE);
 		dolly.scale.setScalar(scale);
 		dolly.position.set(0, 0, SUN_AHEAD * scale);
+		// three lights in view space, which the dolly scale turns into meters: undo the 1/d² falloff change
+		sunLight.light.intensity = currentSystem.sun.intensity / (scale * scale);
 	}
 
 	// pinch zoom in AR: touches land on ARButton's full-screen dom-overlay and bubble to window
@@ -79,10 +82,11 @@ export function SceneManager (canvas) {
 	});
 	window.addEventListener('touchend', () => { pinchStartDist = 0; });
 
+	const sunLight = new SunLight(scene, currentSystem.sun);
 	const sceneSubjects = [
 		new SolarSystem(scene, currentSystem.planets, currentSystem.sun),
 		new AmbientLight(scene, currentSystem.ambient),
-		new SunLight(scene, currentSystem.sun),
+		sunLight,
 		...currentSystem.stars.map(options => new Stars(scene, options)),
 	];
 

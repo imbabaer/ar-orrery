@@ -7,6 +7,7 @@ export function SunLight (scene, sun_options) {
 	sunLight.position.set(0, 0, 0);
 
 	scene.add(sunLight)
+	this.light = sunLight;
 
 	this.update = function () {
 		// do something
