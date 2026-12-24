@@ -4,6 +4,7 @@ import { BodyType } from './../sceneSubjects/astronomicalBodies/Stars.js';
 export const systems = {
 	doomspace:
 	{
+		tagline: "Fyreen, Malas and the moon-crowded dark of En",
 		planets:
 			[
 				{
@@ -235,6 +236,7 @@ export const systems = {
 	},
 	realmspace:
 	{
+		tagline: "Toril, its moon Selûne and the Five Wanderers",
 		planets: [
 			{
 				name: "Anadia",

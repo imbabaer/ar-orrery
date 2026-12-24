@@ -1,0 +1,201 @@
+:root {
+  --ether: #1f0c33;
+  --rose: #c2409a;
+  --teal: #3fd6c6;
+  --brass: #c9a24a;
+  --vellum: #efe3c8;
+  --display: "Grenze Gotisch", "Luminari", Georgia, serif;
+  --body: "IM Fell English", "Iowan Old Style", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--ether);
+  color: var(--vellum);
+  font: 1.125rem/1.55 var(--body);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#ether {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+}
+
+main {
+  flex: 1;
+  width: min(100% - 2.5rem, 72rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 7vh, 5rem) 0 3rem;
+}
+
+header {
+  max-width: 44rem;
+  text-shadow: 0 2px 18px rgba(20, 4, 30, 0.85);
+}
+
+h1 {
+  margin: 0;
+  font: 700 clamp(3.25rem, 10vw, 8rem)/0.86 var(--display);
+  letter-spacing: -0.01em;
+  /* brass foil: the only place type gets a fill effect */
+  background: linear-gradient(180deg, #fff3cc 0%, #ecc66a 40%, #a8742a 50%, #f5dc94 62%, #ecc66a 100%);
+  background-size: 100% 0.86em; /* one foil band per line (line-height 0.86) */
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none; /* the header shadow would show through the clipped fill */
+  filter: drop-shadow(0 3px 0 rgba(20, 4, 30, 0.7));
+}
+
+header p {
+  max-width: 34ch;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-style: italic;
+}
+
+#spheres {
+  list-style: none;
+  margin: clamp(3rem, 9vh, 6rem) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(3rem, 8vw, 7rem);
+}
+
+#spheres li {
+  width: min(78vw, 340px);
+  text-align: center;
+}
+
+.sphere {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 50% 50% 1rem 1rem;
+}
+
+.sphere:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 10px;
+}
+
+.globe {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  margin-top: 2.25rem; /* room for the name riding the rim */
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.38), transparent 16%),
+    radial-gradient(circle at 50% 50%, rgba(31, 12, 51, 0.55) 55%, rgba(63, 214, 198, 0.22) 80%, rgba(194, 64, 154, 0.35) 100%);
+  box-shadow:
+    inset 0 0 40px rgba(63, 214, 198, 0.25),
+    inset -18px -24px 50px rgba(194, 64, 154, 0.3),
+    0 20px 60px rgba(10, 2, 20, 0.6);
+  backdrop-filter: blur(3px) saturate(0.6);
+}
+
+.globe svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rim {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 3.2;
+}
+
+.globe text {
+  fill: var(--vellum);
+  font: 700 25px var(--display);
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(20, 4, 30, 0.7);
+  stroke-width: 4px;
+}
+
+.sun,
+.orbit,
+.planet {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.sun {
+  inset: 42%;
+  background-size: cover;
+  box-shadow: 0 0 18px 6px rgba(255, 196, 90, 0.55);
+}
+
+.orbit {
+  width: var(--d);
+  height: var(--d);
+  left: calc(50% - var(--d) / 2);
+  top: calc(50% - var(--d) / 2);
+  border: 1px solid rgba(239, 227, 200, 0.18);
+  animation: orbit var(--t) linear infinite paused;
+}
+
+.planet {
+  width: var(--s);
+  height: var(--s);
+  left: calc(50% - var(--s) / 2);
+  top: calc(var(--s) / -2);
+  background-size: cover;
+  box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.6);
+}
+
+.sphere:hover .orbit,
+.sphere:focus-visible .orbit {
+  animation-play-state: running;
+}
+
+@keyframes orbit {
+  to { transform: rotate(-1turn); }
+}
+
+.enter {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-size: 1.3rem;
+  border-bottom: 1px solid var(--brass);
+}
+
+.sphere:hover .enter { color: #fff; border-bottom-width: 2px; }
+
+.count,
+.tagline {
+  margin: 0.35rem auto 0;
+  max-width: 30ch;
+  text-shadow: 0 1px 10px rgba(20, 4, 30, 0.9);
+}
+
+.tagline { font-style: italic; opacity: 0.85; }
+
+footer {
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit { animation: none; }
+}

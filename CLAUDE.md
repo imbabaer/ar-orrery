@@ -14,11 +14,12 @@ Serve the repo root over HTTP (ES modules won't load from `file://`):
 http-server --cors -o -c-1        # or: python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080/?system_name=<key>`, where `<key>` is a top-level key of `systems` in `js/sceneSubjects/systems.js` (currently `doomspace`, `realmspace`). An unknown or missing `system_name` falls back to the first system. AR (`ARButton`) needs a WebXR-capable device and a secure context (HTTPS or localhost). `.vscode/launch.json` attaches Chrome to `localhost:8080`.
+Open `http://localhost:8080/` for the sphere picker, or the viewer directly at `orrery.html?system_name=<key>`, where `<key>` is a top-level key of `systems` in `js/sceneSubjects/systems.js` (currently `doomspace`, `realmspace`). An unknown or missing `system_name` falls back to the first system. AR (`ARButton`) needs a WebXR-capable device and a secure context (HTTPS or localhost). `.vscode/launch.json` attaches Chrome to `localhost:8080`.
 
 ## Architecture
 
-- `index.html` loads `js/LoadPage.js` (classic script, hides the `#loading` splash on button press) and `js/main.js` (module entry; imports pull in the rest).
+- `index.html` is the landing page: `js/landing.js` draws one clickable crystal sphere per `systems` entry (using its textures and optional `tagline`) over a phlogiston shader, and forwards old `index.html?system_name=` links to `orrery.html`.
+- `orrery.html` loads `js/LoadPage.js` (classic script, hides the `#loading` splash on button press) and `js/main.js` (module entry; imports pull in the rest).
 - `main.js` creates `SceneManager(canvas)` and wires resize.
 - `SceneManager.js` builds scene/renderer (`xr.enabled = true`)/camera, appends the AR button, reads `system_name` from the URL, sets the splash title, instantiates **scene subjects** from that system's config, and runs the single loop via `renderer.setAnimationLoop` (updates + render, desktop and XR).
 - **AR scale:** the camera sits in a `dolly` group. WebXR applies the device pose inside the camera's parent, so on `sessionstart` the dolly is scaled to `AR_START_SCALE` scene units per meter (1:500) and offset so the sun is `SUN_AHEAD` m in front of the start pose; two-finger pinch on the dom-overlay calls `setArScale` (zoom around the sun). Scene units, light intensities and orbits never change; `sessionend` resets dolly and camera. Shaders that need distances must use world space (`cameraPosition`), not view space, which is in meters in AR (see `Stars.js`).
